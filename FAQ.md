@@ -93,8 +93,10 @@ the database. See [Configuration](Configuration#backups).
 ### How does it relate to SHIP?
 
 [SHIP](https://github.com/joshlove007/SHIP) (Self-Hosted Identity Portal) is a sibling project for self-service
-passwords and a web console for Active Directory. They share a look, and SHIP is planned as an OpenID Connect identity
-provider for HomePort. Every SHIP has a HomePort.
+passwords and a web console for Active Directory. They share a look, but they're separate apps and each works fine
+alone. Run both and they can share the same Active Directory and Entra tenant, and HomePort's "Forgot password?" link
+can point at SHIP. SHIP isn't an identity provider for HomePort. See
+[Using HomePort with SHIP](Using-HomePort-with-SHIP). Every SHIP has a HomePort.
 
 ### Is there a release?
 
