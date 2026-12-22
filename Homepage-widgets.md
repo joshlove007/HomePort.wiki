@@ -59,6 +59,7 @@ trackers' passkeys, are never passed on to the browser.
 | **Netdata** | Up to seven gauges or charts: CPU, memory, disks, network or your own |
 | **Speedtest** | Latest download, upload and ping from Speedtest-Tracker with a small chart of recent tests; without a tracker, each person's own results from the [Speed test plugin](Plugins#speed-test) |
 | **OctoPrint** | The printer's state, the job's progress and the temperatures |
+| **SHIP** | Whether [SHIP](https://github.com/joshlove007/SHIP)'s broker is connected, active sessions, and today's sign-ins and password resets (see [The SHIP card](#the-ship-card)) |
 
 ### Everything else
 
@@ -85,6 +86,43 @@ trackers' passkeys, are never passed on to the browser.
 A card that can't reach its app says so in the card ("couldn't be reached", "needs a look in settings" for a refused
 key) with a Retry button, and the rest of the homepage carries on. *Admin > Overview* shows how many cards are on and
 whether they loaded.
+
+## The SHIP card
+
+HomePort's own card for [SHIP](https://github.com/joshlove007/SHIP), the self-service password portal. It's optional:
+it only exists once an admin switches it on, it starts out visible to Admins only, and nothing else in HomePort needs
+SHIP. It reads what SHIP's
+[integration contract, version 1](https://github.com/joshlove007/SHIP/blob/main/docs/integration-contract.md)
+promises: `/metrics` and `/healthz/ready`.
+
+1. **Turn on metrics in SHIP.** Put a random token (16 to 4096 letters, digits and `-._~+/=`) in a Docker secret
+   named `ship_metrics_token` (or point `Ship__Metrics__TokenFile` at a file holding it) and set
+   `Ship__Metrics__Enabled=true`, then restart SHIP. SHIP's `Ship__Metrics__AllowedNetworks` never lets in a request
+   that came through a reverse proxy, so in practice HomePort needs the token.
+2. **Add the card** under *Admin > Portal > Homepage* (it stays hidden until it's set up, and shows to Admins only until you pick another group on its settings page),
+   then press its **Settings** button. **Give HomePort the same token** there: paste it into **Metrics token** (write-only, stored
+   encrypted), or mount the same Docker secret into HomePort and enter `file:/run/secrets/ship_metrics_token` under
+   **Or read the token from a file**.
+3. **SHIP URL** is the address HomePort's server reaches SHIP at: https, or plain http only on your local network
+   (the token would otherwise travel in the clear). **Test connection** says what's wrong if it doesn't work.
+4. Pick another group on the card's settings page if others should see it.
+
+"Today" counts since local midnight from SHIP's running totals. Sign-ins count only completed ones (every method);
+password resets count new passwords set, not the recovery proofs before them. If SHIP restarted during the day, the
+card says a few may be missing; if HomePort only started counting later in the day, it says "since" when.
+
+What the card says when it can't show the numbers:
+
+| Card says | Why |
+| --- | --- |
+| SHIP couldn't be reached | No answer, a timeout or a server error (with Retry) |
+| SHIP refused the metrics token | SHIP answered 401: the token isn't the one SHIP has. Or 403: SHIP also limits metrics to `Ship__Metrics__AllowedNetworks`, and HomePort's request isn't from one of them (or came through a proxy) |
+| SHIP needs a metrics token | No token is set in HomePort and SHIP wants one |
+| Turn on metrics in SHIP | SHIP answered 404 for `/metrics`: set `Ship__Metrics__Enabled=true` and a token |
+
+Without metrics (off in SHIP, no token yet, or a token SHIP refuses), the card still shows whether SHIP's broker is connected, from SHIP's
+open readiness check `/healthz/ready`. The token is only ever sent to `/metrics`, from HomePort's server; it never
+reaches a browser or the log.
 
 ## Coming from Organizr
 

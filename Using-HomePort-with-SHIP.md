@@ -97,15 +97,29 @@ The "Forgot password?" link then goes to SHIP. If you also turned on HomePort's 
 goes to HomePort's reset page first. That page sends directory accounts on to SHIP, and HomePort's reset email to a
 directory account includes the SHIP link. A directory account's *Account > Security* page shows the same link.
 
-**Coming in the next release:**
+**Password portal (easier):** *Admin > Sign-in > Recovery & sign-up*, the **Password portal** card. Enter SHIP's
+address, set **Name** to `SHIP`, and press **Use SHIP's paths**, which fills in SHIP's `/forgot`, `/password` and
+`/register` pages for you. Then:
 
-- A **Password portal** setting with a **SHIP** button that fills in SHIP's `/forgot`, `/password` and `/register`
-  pages for you. Directory accounts then get a "change your password" link to SHIP on their account page.
-- A **SHIP status widget** for HomePort's homepage. It shows whether SHIP's broker is connected and a few counts, read
-  from SHIP's metrics (`Ship__Metrics__Enabled`) with a token HomePort reads from a Docker secret. The example compose
-  file below already has that secret.
+- the sign-in page's "Forgot password?" and "Create account" fall back to SHIP when the two link settings above are
+  empty and HomePort's own password reset by email and registration are off (HomePort's own pages come first while
+  they're on);
+- directory accounts get a "Change it in SHIP" link on *Account > Security*;
+- AD accounts see a reminder banner before their password expires (14 days by default), linking to SHIP.
 
-Both are optional. Leave them empty and HomePort behaves as it does today.
+**SHIP status card:** add it under *Admin > Portal > Homepage* (it stays hidden until it's set up, and shows to Admins
+only until you pick another group on its settings page), then press its **Settings** button to enter SHIP's address
+and token. It shows whether SHIP's broker is connected,
+active sessions, and today's sign-ins and password resets. Turn on SHIP's metrics (`Ship__Metrics__Enabled=true`) and
+give HomePort SHIP's metrics token, ideally as `file:/run/secrets/ship_metrics_token` (the example compose file below
+has that secret). Without a token the card still shows whether SHIP's broker is connected, from SHIP's
+`/healthz/ready`.
+
+**Back to HomePort from SHIP:** in SHIP, *Settings > General*, set **Home portal address** (`HomePortalUrl`) to your
+HomePort address and **Home portal name** (`HomePortalName`, "Home" by default). SHIP then shows a home button in its
+top bar and account menu, and a "Back to" button after a password change.
+
+All of these are optional. Leave them empty and each app behaves as it does on its own.
 
 ## ntfy
 
@@ -218,13 +232,13 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    # For the SHIP status widget (coming in the next release), which reads SHIP's metrics with the same token.
+    # For HomePort's optional SHIP homepage card, which reads SHIP's metrics with the same token.
     # secrets:
     #   - ship_metrics_token
 
   ship:
-    # A release tag from https://github.com/joshlove007/SHIP/releases (:latest arrives with SHIP 1.0).
-    image: joshlove007/ship:${SHIP_TAG:?set SHIP_TAG to a SHIP release tag, for example 0.1.0-beta.12}
+    # A release tag from https://github.com/joshlove007/SHIP/releases, or latest.
+    image: joshlove007/ship:${SHIP_TAG:-1.0.0}
     container_name: ship
     restart: unless-stopped
     user: "1654:1654"
@@ -276,7 +290,8 @@ secrets:
     file: ./secrets/ship_metrics_token
 ```
 
-Start it with `SHIP_TAG=<release tag> docker compose up -d` (or put `SHIP_TAG=...` in a `.env` file next to it). Then
+Start it with `docker compose up -d`. It uses SHIP 1.0.0 unless you set `SHIP_TAG` (for example `SHIP_TAG=latest`, on
+the command line or in a `.env` file next to it). Then
 point your reverse proxy at `127.0.0.1:8090` for HomePort and `127.0.0.1:8091` for SHIP, with WebSockets passed
 through for both. Each app's own guide takes it from there: [Installation](Installation) for HomePort, and
 [SHIP's installation guide](https://github.com/joshlove007/SHIP/wiki/Installation) for the setup page and the broker.
