@@ -66,7 +66,8 @@ write-only in the admin pages and API.
 ### Where do I put passwords and API keys? Environment variables?
 
 Never in environment variables or the compose file. Type them into the admin pages (they're stored encrypted), or for
-single sign-on client secrets and the SMTP password, point at a Docker secret file (`file:/run/secrets/<name>`).
+single sign-on client secrets, the SMTP password, the Jellyfin and Seerr API keys and the Seerr fallback password,
+point at a Docker secret file (`file:/run/secrets/<name>`).
 
 ### Does Plex single sign-on work?
 

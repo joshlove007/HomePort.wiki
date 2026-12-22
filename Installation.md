@@ -16,7 +16,8 @@ for a Synology NAS but useful anywhere, is
 | Health | `GET /healthz` answers `Healthy`; the image's healthcheck runs `dotnet HomePort.Web.dll --healthcheck` |
 
 There are no secrets in environment variables. API keys and passwords are typed into the admin pages (or imported)
-and stored encrypted, or read from Docker secret files. See [Security](Security).
+and stored encrypted. Some of them (single sign-on client secrets, the email password, the Jellyfin and Seerr API
+keys, the Seerr fallback password) can instead be read from Docker secret files. See [Security](Security).
 
 ## Docker Compose
 

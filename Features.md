@@ -105,8 +105,9 @@ backups, announcements) are for Admins.
 
 ## Security
 
-- Secrets (API keys, passwords, tokens) are encrypted at rest, write-only in the UI and API, never logged, and can be
-  read from Docker secret files instead.
+- Secrets (API keys, passwords, tokens) are encrypted at rest, write-only in the UI and API, and never logged. Single
+  sign-on client secrets, the email password, the Jellyfin and Seerr API keys and the Seerr fallback password can also
+  be read from Docker secret files.
 - An audit log of every admin change and sign-in, and **security alerts** by email, webhook or ntfy.
 - Scoped **API tokens** for scripts, with an end date.
 - **Backups** on the server, encrypted exports and restore.
