@@ -94,8 +94,9 @@ Each app has a host name (`sonarr.example.com`), a backend (`http://192.168.1.20
 | **Sign-in on some paths** | Only the paths you list need sign-in |
 | **No sign-in, HomePort only routes** | Everyone, signed in or not. For apps with a sign-in of their own (Jellyfin, Immich, a camera page) that you want behind HomePort's address anyway. The app is never told who someone is, path rules can still put parts like `/admin` behind sign-in, and the apps table marks it **no sign-in** so it isn't picked by accident. |
 
-Plus a **highest group allowed** (a new app starts at Admins only, the safest choice), **also allow these users** and
-**these groups**, and the app's own LAN networks.
+Plus a **highest group allowed** (a new app starts at anyone signed in, and an app made from a tab follows its tab's
+group; pick the group the app is meant for), **also allow these users** and **these groups**, and the app's own LAN
+networks.
 
 **Path rules** carve out parts of an app: `/api` public for the app's mobile client, `/admin` Admins only even on the
 LAN, `/status` LAN only. The longest matching prefix wins.
@@ -121,8 +122,9 @@ riley, signed in.* The apps table shows the same summary.
 - **Sign-in loops are caught.** If an app keeps sending a signed-in browser back to sign in (four times in 30 seconds),
   HomePort stops the loop and shows a card saying the app didn't get the sign-in and what to change, and the app's
   status reads **Sign-in loops** for an hour, or until the app or the gate's settings change.
-- **The HomePort bar** (experimental): HomePort's controls on the app's own pages, for apps that open in a window of
-  their own. See [HomePort bar and app addresses](HomePort-bar-and-app-addresses).
+- **The HomePort bar:** HomePort's controls on the app's own pages, for apps that open full page or in a new window.
+  Apps made from a tab are set up in the tab editor. See
+  [HomePort bar and app addresses](HomePort-bar-and-app-addresses).
 
 ### Importing rules
 

@@ -68,17 +68,19 @@ remembers them. That's Microsoft's own sign-in session, not a link between the t
 
 ## SHIP as a HomePort tab
 
-Add SHIP as a tab in HomePort (*Admin > Portal > Tabs*) so people find it in the sidebar or the app launcher.
+Add SHIP as a tab in HomePort (*Admin > Portal > Tabs*) so people find it in the sidebar or the app launcher. The tab
+editor asks **How should people open it?**:
 
-- **Opens: New window** (recommended). SHIP opens in its own browser tab, with its own address in the address bar.
-  People can see they're on SHIP before they type their AD password. That habit protects them from fake sign-in pages.
-- **Opens: In the portal** (an iframe) works too, but the address bar then shows HomePort, not SHIP. If you still want
-  it:
+- **In a new window** (recommended), keeping the address it has. SHIP opens in its own browser tab, with its own
+  address in the address bar. People can see they're on SHIP before they type their AD password. That habit protects
+  them from fake sign-in pages.
+- **Inside HomePort** (an iframe) works too, but the address bar then shows HomePort, not SHIP. If you still want it:
   - set `Ship__Hosting__FrameAncestors__0=https://homepage.example.com` (HomePort's address) on SHIP, or SHIP refuses
     to load in the frame;
   - keep both apps on the same parent domain, because SHIP's sign-in cookie isn't sent to a frame on another site;
   - expect *Sign in with Microsoft* to need SHIP's own window, because Microsoft's sign-in page won't load in a frame.
-- **Never** use *This window, with a HomePort bar* for SHIP, and never add SHIP to HomePort's built-in gate. See
+- **Never** choose *Full page with the HomePort bar* for SHIP or give it its own address through HomePort (both put it
+  behind HomePort's built-in gate), and never add SHIP to the gate yourself. See
   [Security do's and don'ts](#security-dos-and-donts).
 
 ## Password links on HomePort's sign-in page
@@ -250,7 +252,7 @@ services:
       # The ship network's gateway, where a reverse proxy on the host connects from. To check, open SHIP through the
       # proxy once and look for event 7603 in `docker logs ship`.
       Ship__Hosting__TrustedProxyNetworks__0: 10.250.81.1/32
-      # Only for an "In the portal" (iframe) tab in HomePort. The guide recommends a "New window" tab instead.
+      # Only for an "Inside HomePort" (iframe) tab in HomePort. The guide recommends "In a new window" instead.
       # Ship__Hosting__FrameAncestors__0: https://homepage.example.com
       Ship__Metrics__Enabled: "true" # metrics (SHIP reads the token from /run/secrets/ship_metrics_token)
     volumes:

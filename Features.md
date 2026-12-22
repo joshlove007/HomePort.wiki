@@ -6,10 +6,11 @@ A tour of what HomePort does, area by area. Each section links to the page with 
 
 ![The portal with the sidebar](https://raw.githubusercontent.com/joshlove007/HomePort/main/docs/screenshots/portal-sidebar-light.png)
 
-- **Tabs.** Every app is a tab with a name, an address and a logo. A tab opens inside HomePort (in a frame), in a new
-  window, in the browser window itself with the [HomePort bar](HomePort-bar-and-app-addresses) to get back, or is one
-  of HomePort's own pages such as the homepage. Apps opened inside stay loaded when you switch to another tab, so they
-  don't reload every time. Tab addresses can use variables such as `{username}`, `{email}` and `{domain}`.
+- **Tabs.** Every app is a tab with a name, an address and a logo. The tab editor asks how people should open it:
+  inside HomePort (in a frame), full page with the [HomePort bar](HomePort-bar-and-app-addresses) to get back, or in a
+  new window. A tab can also be one of HomePort's own pages, such as the homepage. Apps opened inside stay loaded when
+  you switch to another tab, so they don't reload every time. Tab addresses can use variables such as `{username}`,
+  `{email}` and `{domain}`.
 - **Categories.** Tabs are grouped in collapsible categories, ordered by drag and drop on *Admin > Portal > Tabs*.
 - **Sidebar or launcher.** The admin picks the default navigation (a sidebar, or a 9-dot app launcher with the
   content full width), and each person can choose their own under *Account > Preferences*.
@@ -76,8 +77,9 @@ More on [Sign-in and SSO](Sign-in-and-SSO).
   routes), plus path rules such as "`/api` is public" or "`/admin` is Admins only, even on the LAN". The app's panel
   says in plain words who gets in. With a wildcard in front, it can be the front door for every app, with an optional
   access log.
-- **App addresses in one click.** Saving a tab as "This window, with a HomePort bar" gives the app an address of its
-  own through the gate. See [HomePort bar and app addresses](HomePort-bar-and-app-addresses).
+- **App addresses in one click.** In the tab editor, **Full page with the HomePort bar** (or giving a new-window tab
+  its own address) puts the app behind the gate at an address of its own, such as `jellyfin.example.com`, with the
+  HomePort bar if you want it. See [HomePort bar and app addresses](HomePort-bar-and-app-addresses).
 
 ![The gate's app panel](https://raw.githubusercontent.com/joshlove007/HomePort/main/docs/screenshots/admin-gate-light.png)
 
