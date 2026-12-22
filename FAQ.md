@@ -27,8 +27,17 @@ SQLite, in the data folder. Nothing to set up. Schema changes run at startup, af
 
 ### How do I get in the first time?
 
-`docker exec -it homeport dotnet HomePort.Web.dll admin create-admin <user> --email <email>`, then sign in at
-`/signin?local=1`. Coming from Organizr, import instead (see [Migrating from Organizr](Migrating-from-Organizr)).
+Open HomePort from your home network: a fresh install shows **Finish setting up HomePort**, where you paste the setup
+token from `docker logs homeport` and pick your user name and password. Or run
+`docker exec -it homeport dotnet HomePort.Web.dll admin create-admin <user> --email <email>` and sign in at
+`/signin?local=1`. See [Installation](Installation#the-first-admin). Coming from Organizr, import instead (see
+[Migrating from Organizr](Migrating-from-Organizr)).
+
+### Can an AI agent set HomePort up for me?
+
+Yes. HomePort's admin API is made for it: give the agent the setup token of a fresh install, or a token from *Admin >
+Access > API tokens > For an AI agent*. Tokens only do what their scopes allow, and high-risk changes still need you.
+See [Admin API for scripts and AI agents](Admin-API-for-scripts-and-AI-agents).
 
 ### I'm locked out. Now what?
 
@@ -55,8 +64,26 @@ show it. Otherwise set the tab to open in a new window.
 
 ### Why do I need `HomePort__CookieDomain`?
 
-So the browser sends HomePort's session to your apps' host names (`sonarr.example.com`), which forward auth, the gate
-on a shared domain, and the Jellyfin and Seerr sign-on need. Leave it empty while testing next to Organizr.
+So the browser sends the Organizr-compatible cookie and the single sign-on cookies to your apps' host names
+(`sonarr.example.com`), which forward auth, an nginx gate, and the Jellyfin and Seerr sign-on need. HomePort's own
+sign-in cookie never goes there. The built-in gate works without it. Leave it empty while testing next to Organizr.
+
+### Chrome asks to "look for and connect to any device on your local network".
+
+That's Chrome's Local Network Access check: HomePort's page is on a public address and a tab points at a LAN address.
+Give the app an address through HomePort, open it in a new window, or allow it. See
+[Chrome and local network access](Chrome-and-local-network-access).
+
+### A gated app keeps sending me back to sign in.
+
+HomePort notices after a few rounds and shows a card saying the app didn't get the sign-in and what to change, and the
+app's status on *Admin > Access > Gate* reads **Sign-in loops**. See
+[The built-in gate and forward auth](The-built-in-gate-and-forward-auth#more-per-app).
+
+### The calendar shows the wrong day, or schedules run at odd times.
+
+Set `TZ` (on Synology, `HOMEPORT_TZ`) to your time zone, such as `America/Chicago`. The container doesn't take the
+host's zone and uses UTC without it.
 
 ### Can my apps' API keys leak to the browser?
 

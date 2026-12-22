@@ -34,6 +34,12 @@ handles secrets, what it tells you about, and how scripts and backups fit in. To
 - Lockouts after repeated failures and rate limits on every sign-in path.
 - Sessions are stored on the server, so they can be revoked: people can sign out their other devices, and admins can
   end anyone's sessions from *People > Users*.
+- **HomePort's sign-in cookie stays on HomePort's own host** (`__Host-homeport_session` over https), whatever
+  `HomePort__CookieDomain` says, so the other apps under your domain never receive it. The cookie domain only carries
+  the Organizr-compatible cookie and the single sign-on cookies for other apps, and with a cookie domain set, that
+  Organizr-compatible cookie by default only counts for forward auth and the gate, never as a sign-in to HomePort
+  itself. HomePort's pages also tell the browser to keep them apart from sibling sites, so an app on another subdomain
+  can't script them.
 - Admin accounts are never linked to a single sign-on identity automatically by email.
 - After an Organizr import, everyone signs in once: old Organizr sessions aren't carried over unless you choose to.
 
@@ -54,7 +60,8 @@ default).
 - an Admin signing in from a new device;
 - protection turned off: two-factor removed from an Admin, the built-in gate switched off, weaker TLS for the
   directory or app sign-on, the API key replaced;
-- an Organizr import.
+- an Organizr import;
+- a backup restore: when one is staged, and again when it's applied.
 
 Alerts go by **email**, a signed JSON **webhook** (Discord, Slack or your own receiver), or **ntfy**, with a test button
 for each and a list of recent deliveries. The webhook address and ntfy topic are stored as secrets, since they work
@@ -81,16 +88,32 @@ the built-in gate. Send it in the `Authorization: Bearer` header, from a file or
 Details and a secret-rotation example:
 [docs/api-tokens.md](https://github.com/joshlove007/HomePort/blob/main/docs/api-tokens.md).
 
+For HomePort's own API (`/api/admin/v1`), made for scripts and AI agents that set HomePort up, see
+[Admin API for scripts and AI agents](Admin-API-for-scripts-and-AI-agents).
+
 ## Backups
 
 *Admin > System > Backup & restore* (Admins only):
 
 - **Backups on this server:** database copies made by hand, on a schedule, before every upgrade and before a restore.
-  Secrets inside stay encrypted.
+  Secrets inside stay encrypted. The safety copy from before the newest restore is kept out of "keep the newest N", so
+  you can always go back.
 - **Encrypted export:** one `.hpbackup` file with the database, images and certificates, encrypted with your
   passphrase (at least 12 characters). Include the key ring only to restore on a new server; such a file is as
   sensitive as the whole data folder.
-- **Restore** an export, staged for the next start, keeping what it replaced.
+- **Restore** an export: HomePort checks the file strictly and rehearses the restore on a throwaway copy first, then
+  applies it at the next start, keeping what it replaced.
+
+A restore is careful about what comes back:
+
+- Everyone signs in again: sessions, reset links and two-factor **recovery codes** are cleared, so make new recovery
+  codes under *Account > Security* afterwards. API tokens come back as they were at the export, so revoke again any
+  you revoked since.
+- Stored secrets are protected again with this server's keys; the archive's keys never join them.
+- Staging a restore and applying it both raise a [security alert](#security-alerts), so a restore nobody planned
+  doesn't go unnoticed.
+- HomePort never starts on a half-restored database: if the swap fails it puts the old database back, and if a later
+  step fails it stops and says what's wrong. Fix the cause and start it again to finish.
 
 Keep the database and `keys/` together and as safe as a password store. See [Configuration](Configuration#backups) and
 [docs/backup.md](https://github.com/joshlove007/HomePort/blob/main/docs/backup.md).

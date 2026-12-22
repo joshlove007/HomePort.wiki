@@ -14,12 +14,19 @@ underscores). Lists use `__0`, `__1` and so on.
 | `HomePort__DataPath` | `/config` in the image | Where the database, `keys/` and `backups/` live. |
 | `HomePort__PublicUrl` | empty | The address people use, for example `https://homepage.example.com`. Used for links HomePort builds (sign-in redirects, emails, single sign-on redirect URIs). **The built-in gate stays off without it.** |
 | `HomePort__TrustedProxyNetworks__0..n` | loopback only | Networks allowed to set `X-Forwarded-For`, `-Proto` and `-Host`. Add your reverse proxy's network, as narrow as you can (`172.17.0.1/32` is fine). |
-| `HomePort__CookieDomain` | empty (host-only) | Set `.example.com` to share the session with sibling subdomains: needed for forward auth, the gate on a shared domain, and the Jellyfin and Seerr sign-on cookies. Never guessed; the sign-in settings page suggests a value. |
+| `HomePort__CookieDomain` | empty (host-only) | Set `.example.com` to share the Organizr-compatible cookie and the single sign-on cookies with sibling subdomains: needed for forward auth, an nginx gate, and the Jellyfin and Seerr sign-on cookies. HomePort's own sign-in cookie always stays on HomePort's host, whatever this says. Never guessed; the sign-in settings page suggests a value. |
 | `HomePort__FrameAncestors__0..n` | empty | Other origins allowed to show HomePort in a frame. By default only HomePort itself may. |
 | `HomePort__ImageCacheMaxMegabytes` | `500` | Size limit of the homepage artwork cache (`<DataPath>/cache/images`); least recently used images go first. |
+| `HomePort__AdditionalHosts__0..n` | empty | Other host names HomePort answers to, such as a test name. Any other name that isn't a gated app gets a plain 404. See [unknown host names](The-built-in-gate-and-forward-auth#unknown-host-names). |
+| `HomePort__UnknownHosts` | `NotFound` | What those other names get: `NotFound`, `Redirect` (to HomePort's start page) or `Allow`. |
+| `HomePort__GateAccessLog` | `false` | `true` writes one JSON line per request through the built-in gate to the container log. |
+| `HomePort__Setup__Enabled` | `true` | `false` turns off the setup token and the first-run screen of a fresh install. See [Installation](Installation#the-first-admin). |
+| `TZ` | empty (UTC) | HomePort's time zone, an IANA name such as `America/Chicago` or `Europe/London`. The days and times on homepage cards (calendars, upcoming episodes) and scheduled jobs use it. The container doesn't take the host's zone, so set it. The admin pages show times in each viewer's own browser zone. |
 
-That's the whole list. There are no secret environment variables: passwords, API keys and tokens are entered in the
-admin pages and stored encrypted, see [Security](Security).
+Those are the main ones; the setup token has a few more, in
+[docs/admin-api.md](https://github.com/joshlove007/HomePort/blob/main/docs/admin-api.md#setup-token). There are no
+secret environment variables: passwords, API keys and tokens are entered in the admin pages and stored encrypted, see
+[Security](Security).
 
 **Moving from Organizr?** Keep `CookieDomain` empty while HomePort runs side by side on a test host name, and set it
 at the switch. Otherwise HomePort's Organizr-compatible cookie would overwrite Organizr's own for every app under the
@@ -48,7 +55,8 @@ Three ways, from easiest:
 
 1. **In the browser:** *Admin > System > Backup & restore* makes database copies on a schedule ("keep the newest N"),
    on demand, and **encrypted exports** (`.hpbackup`) you download, optionally with the key ring so they can be restored
-   on a new server. The same page restores an export.
+   on a new server. The same page restores an export, and keeps the safety copy it takes before the newest restore
+   out of the "keep the newest N" count, so there's always a way back.
 2. **Over the API:** `POST /api/v2/backup` makes a copy of the live database; list, download and delete with `GET` and
    `DELETE`. A copy doesn't include `keys/`.
 3. **The whole folder:** stop the container, archive `config/` (owner-only), start it again.
@@ -77,4 +85,5 @@ Details: [docs/backup.md](https://github.com/joshlove007/HomePort/blob/main/docs
 Press **Ctrl K** anywhere in the admin area and type a setting's name to jump to it.
 
 Scripts can also read and change settings through the Organizr-compatible config API (`/api/v2/config`) with a scoped
-[API token](Security#api-tokens).
+[API token](Security#api-tokens). To set HomePort up from a script or an AI agent, see
+[Admin API for scripts and AI agents](Admin-API-for-scripts-and-AI-agents).

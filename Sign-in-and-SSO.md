@@ -102,12 +102,24 @@ need `HomePort__CookieDomain` so the app's host gets the cookie, except where th
 
 | App | How |
 | --- | --- |
-| **Jellyfin** | HomePort signs in to Jellyfin (with the person's password, or Quick Connect for single sign-on users) and hands the session to Jellyfin's web client through the `jellyfin_credentials` cookie, which the [Organizr SSO plugin for Jellyfin](https://github.com/joshlove007/jellyfin-plugin-organizr-sso) reads. Behind the built-in gate the cookie only ever goes to Jellyfin's own host. |
+| **Jellyfin** | HomePort signs in to Jellyfin (with the person's password, or Quick Connect for single sign-on users) and hands the session to Jellyfin's web client through the `jellyfin_credentials` cookie, which the [Organizr SSO plugin for Jellyfin](https://github.com/joshlove007/jellyfin-plugin-organizr-sso) reads. Behind the built-in gate, Jellyfin's host also gets its own copy through a quick round trip to HomePort, so the shared cookie can be short-lived. |
 | **Seerr / Overseerr** | Someone who linked their Plex account is signed in to a Plex-backed Seerr with their Plex token, whichever way they signed in to HomePort. Otherwise Seerr's Jellyfin or local sign-in with their password, then an optional fallback account. Seerr's session cookie is reissued on the shared domain. |
 | **Plex** | Each person links their Plex account once (Plex's own PIN sign-in) on their account page; HomePort keeps the token encrypted. This only signs Plex Web in when Plex is served under HomePort's own address (for example `https://homepage.example.com/plex/web/`), because Plex Web keeps its token in its own site's storage. |
 
 The details and the trade-offs, honestly stated, are in
 [docs/sso.md](https://github.com/joshlove007/HomePort/blob/main/docs/sso.md).
+
+## Where the sign-in cookie lives
+
+HomePort's own sign-in cookie only ever goes to HomePort's address, even with `HomePort__CookieDomain` set, so the
+other apps under your domain never receive it. Apps still know who you are:
+
+- behind **forward auth** or an nginx gate, through the Organizr-compatible cookie on the parent domain;
+- behind the **built-in gate**, through that cookie or a quick handshake with HomePort that gives the app's host a
+  sign-in of its own.
+
+Upgrading from an older version that put the session on the parent domain signs nobody out: HomePort moves the session
+to the new cookie on the next visit. More in [Security](Security#sign-in-protection).
 
 ## Profiles
 

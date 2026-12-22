@@ -7,9 +7,9 @@ A tour of what HomePort does, area by area. Each section links to the page with 
 ![The portal with the sidebar](https://raw.githubusercontent.com/joshlove007/HomePort/main/docs/screenshots/portal-sidebar-light.png)
 
 - **Tabs.** Every app is a tab with a name, an address and a logo. A tab opens inside HomePort (in a frame), in a new
-  window, or is one of HomePort's own pages such as the homepage. Apps opened inside stay loaded when you switch to
-  another tab, so they don't reload every time. Tab addresses can use variables such as `{username}`, `{email}` and
-  `{domain}`.
+  window, in the browser window itself with the [HomePort bar](HomePort-bar-and-app-addresses) to get back, or is one
+  of HomePort's own pages such as the homepage. Apps opened inside stay loaded when you switch to another tab, so they
+  don't reload every time. Tab addresses can use variables such as `{username}`, `{email}` and `{domain}`.
 - **Categories.** Tabs are grouped in collapsible categories, ordered by drag and drop on *Admin > Portal > Tabs*.
 - **Sidebar or launcher.** The admin picks the default navigation (a sidebar, or a 9-dot app launcher with the
   content full width), and each person can choose their own under *Account > Preferences*.
@@ -72,8 +72,12 @@ More on [Sign-in and SSO](Sign-in-and-SSO).
   gets their name, email and group in headers. Organizr's `/api/v2/auth/N` check works too, so an existing nginx gate
   keeps working unchanged.
 - **The built-in gate** proxies apps itself, for reverse proxies that can't call an auth endpoint (Synology DSM's).
-  Per app: sign-in everywhere, LAN skips sign-in, LAN only, or sign-in on some paths, plus path rules such as "`/api`
-  is public" or "`/admin` is Admins only, even on the LAN". The app's panel says in plain words who gets in.
+  Per app: sign-in everywhere, LAN skips sign-in, LAN only, sign-in on some paths, or no sign-in (HomePort only
+  routes), plus path rules such as "`/api` is public" or "`/admin` is Admins only, even on the LAN". The app's panel
+  says in plain words who gets in. With a wildcard in front, it can be the front door for every app, with an optional
+  access log.
+- **App addresses in one click.** Saving a tab as "This window, with a HomePort bar" gives the app an address of its
+  own through the gate. See [HomePort bar and app addresses](HomePort-bar-and-app-addresses).
 
 ![The gate's app panel](https://raw.githubusercontent.com/joshlove007/HomePort/main/docs/screenshots/admin-gate-light.png)
 
@@ -109,7 +113,8 @@ backups, announcements) are for Admins.
   sign-on client secrets, the email password, the Jellyfin and Seerr API keys and the Seerr fallback password can also
   be read from Docker secret files.
 - An audit log of every admin change and sign-in, and **security alerts** by email, webhook or ntfy.
-- Scoped **API tokens** for scripts, with an end date.
+- Scoped **API tokens** for scripts, with an end date, and an
+  [admin API for scripts and AI agents](Admin-API-for-scripts-and-AI-agents).
 - **Backups** on the server, encrypted exports and restore.
 
 | | | |

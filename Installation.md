@@ -33,6 +33,8 @@ services:
       HomePort__PublicUrl: https://homepage.example.com   # the address people use
       # The network your reverse proxy connects from, so its X-Forwarded-* headers are trusted.
       HomePort__TrustedProxyNetworks__0: 172.16.0.0/12
+      # HomePort's time zone, for homepage card days and scheduled jobs. Empty means UTC.
+      TZ: America/Chicago
     volumes:
       - ./config:/config
     ports:
@@ -61,16 +63,34 @@ fixed network subnet, log rotation and the healthcheck.
 
 ## The first Admin
 
-A new install has no accounts. Create the first Admin with the `admin` command inside the container (the password is
-asked twice and never echoed):
+A new install has no accounts. There are three ways to make the first Admin.
+
+**In the browser** (the easiest). Open HomePort from your home network. With no accounts yet, it shows **Finish
+setting up HomePort** instead of the sign-in form. Paste the **setup token** from the container log (the screen shows
+the command to copy), pick a user name and password, and you're signed in as the first Admin:
+
+```bash
+docker logs homeport 2>&1 | grep 'Setup token'
+```
+
+The setup token works once, for 60 minutes, and only from the server itself or a private network address, so nobody
+can claim an install from the internet. Through your reverse proxy that works as long as HomePort trusts the proxy and
+it sends `X-Forwarded-For` (see [below](#behind-a-reverse-proxy)). A restart while there's still no Admin makes a new
+token, and once any Admin exists it's gone for good.
+`HomePort__Setup__Enabled=false` turns the token and this screen off.
+
+**On the server**, with the `admin` command inside the container (the password is asked twice and never echoed):
 
 ```bash
 docker exec -it homeport dotnet HomePort.Web.dll admin create-admin alice --email alice@example.com
 ```
 
+**With an AI agent:** give it the setup token and let it call the setup API, see
+[Admin API for scripts and AI agents](Admin-API-for-scripts-and-AI-agents#setting-up-a-fresh-install-with-an-agent).
+
 Then:
 
-1. Sign in at `https://homepage.example.com/signin?local=1`.
+1. Sign in (the password form is always at `https://homepage.example.com/signin?local=1`).
 2. Turn on two-factor sign-in under your account (*Account > Security*).
 3. Follow *Admin > Overview*, which lists what's left to set up: tabs, homepage, sign-in, security alerts, backups.
 
@@ -104,7 +124,7 @@ own reverse proxy. In short:
 2. Copy [deploy/compose.synology.yml](https://github.com/joshlove007/HomePort/blob/main/deploy/compose.synology.yml)
    to `/volume1/docker/homeport/docker-compose.yml` and
    [deploy/.env.example](https://github.com/joshlove007/HomePort/blob/main/deploy/.env.example) to `.env`, and set
-   `HOMEPORT_PUBLIC_URL`.
+   `HOMEPORT_PUBLIC_URL` and `HOMEPORT_TZ` (your time zone; the container doesn't take the NAS's).
 3. `sudo docker compose up -d`, or *Project > Create* in Container Manager.
 4. Control Panel > Login Portal > Advanced > **Reverse Proxy**: HTTPS on your host name to `http://localhost:8090`,
    and on *Custom Header* choose *Create > WebSocket*.

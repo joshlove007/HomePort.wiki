@@ -25,11 +25,14 @@ Identity Portal.
 | Run it | [Installation](Installation), then [Configuration](Configuration) |
 | Let people sign in with AD, Entra, Synology or another provider | [Sign-in and SSO](Sign-in-and-SSO) |
 | Protect apps that have no login of their own | [The built-in gate and forward auth](The-built-in-gate-and-forward-auth) |
+| Open an app full page, with HomePort one click away | [HomePort bar and app addresses](HomePort-bar-and-app-addresses) |
 | Fill the homepage | [Homepage widgets](Homepage-widgets) |
 | Turn on extras (bookmarks, speed test, invites, chat) | [Plugins](Plugins) |
 | Understand how secrets, alerts, tokens and backups work | [Security](Security) |
+| Let a script or an AI agent set it up | [Admin API for scripts and AI agents](Admin-API-for-scripts-and-AI-agents) |
 | Replace an existing Organizr | [Migrating from Organizr](Migrating-from-Organizr) |
 | Get a quick answer | [FAQ](FAQ) |
+| Know why Chrome asks about your local network | [Chrome and local network access](Chrome-and-local-network-access) |
 
 ## A quick look
 

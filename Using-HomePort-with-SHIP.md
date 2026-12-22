@@ -78,7 +78,7 @@ Add SHIP as a tab in HomePort (*Admin > Portal > Tabs*) so people find it in the
     to load in the frame;
   - keep both apps on the same parent domain, because SHIP's sign-in cookie isn't sent to a frame on another site;
   - expect *Sign in with Microsoft* to need SHIP's own window, because Microsoft's sign-in page won't load in a frame.
-- **Never** use *This window, with a HomePort button* for SHIP, and never add SHIP to HomePort's built-in gate. See
+- **Never** use *This window, with a HomePort bar* for SHIP, and never add SHIP to HomePort's built-in gate. See
   [Security do's and don'ts](#security-dos-and-donts).
 
 ## Password links on HomePort's sign-in page
@@ -150,8 +150,8 @@ is better still. Each app stores its own token.
 
 **Don't:**
 
-- **Don't put SHIP behind HomePort's built-in gate**, and don't turn on the HomePort button for it. The gate would see
-  every AD password in clear, and the button runs HomePort's script on SHIP's password pages. SHIP's "Forgot password"
+- **Don't put SHIP behind HomePort's built-in gate**, and don't turn on the HomePort bar for it. The gate would see
+  every AD password in clear, and the bar runs HomePort's script on SHIP's password pages. SHIP's "Forgot password"
   page must also keep working when HomePort is down.
 - **Don't share keys, cookies or app registrations** between the apps. Never copy one app's `/config/keys` into the
   other.
@@ -162,13 +162,15 @@ is better still. Each app stores its own token.
 
 ### Cookies on the parent domain
 
-`HomePort__CookieDomain=.example.com` makes the browser send HomePort's cookies to every host under `example.com`. That
-includes SHIP's host. Those cookies are HomePort's session and the sign-on cookies it sets for other apps (Plex,
-Jellyfin, Seerr). A compromised SHIP container could read them.
+`HomePort__CookieDomain=.example.com` makes the browser send some of HomePort's cookies to every host under
+`example.com`, SHIP's host included. HomePort's own sign-in cookie isn't one of them (it always stays on HomePort's
+host), but the Organizr-compatible cookie and the sign-on cookies HomePort sets for other apps (Plex, Jellyfin, Seerr)
+are. A compromised SHIP container could read them, and the Organizr-compatible one passes forward auth and the gate as
+that person.
 
 Pick one:
 
-- **Trust SHIP's host** with HomePort's session. That's reasonable when you run and update both yourself.
+- **Trust SHIP's host** with those cookies. That's reasonable when you run and update both yourself.
 - **Leave `HomePort__CookieDomain` empty.** HomePort's cookies then stay on HomePort's own host. The built-in gate can
   still use host-only cookies for gated apps (see
   [The built-in gate and forward auth](The-built-in-gate-and-forward-auth)).
@@ -214,7 +216,7 @@ services:
       HomePort__DataPath: /config
       HomePort__PublicUrl: https://homepage.example.com
       # Empty means HomePort's cookies stay on its own host. If you set a parent domain (.example.com), the browser
-      # sends HomePort's session to SHIP's host too: see "Cookies on the parent domain" in the guide.
+      # sends HomePort's shared and sign-on cookies to SHIP's host too: see "Cookies on the parent domain" in the guide.
       HomePort__CookieDomain: ""
       # A reverse proxy on the host reaches the container from this network's gateway.
       HomePort__TrustedProxyNetworks__0: 10.250.80.0/24
