@@ -42,7 +42,7 @@ Optional extras, all off by default: password reset by email, self-registration,
 | Servers | One or more, such as `ldaps://dc1.example.com, ldaps://dc2.example.com` |
 | Security | **LDAPS** or **StartTLS**. The server certificate is checked; upload your directory's CA on the same page, or install it with `admin set-ldap-ca`. |
 | Base DN, bind prefix and suffix | How a user name becomes the name HomePort binds with (`EXAMPLE\alice`, `alice@example.com`, `uid=alice,ou=people,...`) |
-| Lookup account (optional) | Only for reading photos and the connection test. Sign-in binds **as the person signing in**, so there's no service-account password to store for it. |
+| Lookup account (optional) | Sign-in itself binds **as the person signing in** and never needs it. If you set one, its password is stored encrypted (the secret `ldap.bindPassword`, write-only) and HomePort uses it for profile photos, the connection test, *Test as user*, the scheduled refresh of directory attributes and groups, and the directory groups page. |
 
 **Test LDAP** on the page checks the connection with a test user. Someone the directory accepts who has no HomePort
 account yet gets one in the default group.

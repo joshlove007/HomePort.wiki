@@ -47,7 +47,9 @@ bookmarks and your own HTML. The full list, with what each card shows, is on [Ho
 - **Local accounts** with two-factor sign-in (an authenticator app) and recovery codes, lockouts after failed
   attempts, and "sign out everywhere" from the account's Sessions page.
 - **A directory:** Active Directory, OpenLDAP or FreeIPA over LDAPS or StartTLS. Use it alone, or first with local
-  accounts as a fallback. HomePort binds as the person signing in, so no service-account password is needed.
+  accounts as a fallback. HomePort binds as the person signing in, so signing in needs no service account; an
+  optional lookup account (its password stored encrypted) adds profile photos, the connection test and the scheduled
+  refresh of directory attributes and groups.
 - **OpenID Connect:** Microsoft Entra ID, Synology SSO Server, Authentik, Keycloak, Pocket ID, Zitadel, Google, or any
   other provider. Entra can use a certificate HomePort makes instead of a client secret.
 - **Groups from outside.** Directory groups and identity-provider groups can decide the HomePort group.

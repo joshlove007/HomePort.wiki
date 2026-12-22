@@ -6,11 +6,16 @@ handles secrets, what it tells you about, and how scripts and backups fit in. To
 
 ## Secrets
 
-- **Fewer secrets first.** The directory sign-in binds as the person signing in, so there's no LDAP service-account
-  password. Microsoft Entra ID can use a certificate HomePort makes instead of a client secret.
+- **Fewer secrets first.** Directory sign-in binds as the person signing in, so signing in needs no service account.
+  The optional lookup account is the exception: if you set one, its password is stored (encrypted, as the secret
+  `ldap.bindPassword`), and HomePort uses it for profile photos, the connection test, *Test as user*, the scheduled
+  refresh of directory attributes and groups, and the directory groups page. Leave it empty if you don't need those.
+  Microsoft Entra ID can use a certificate HomePort makes instead of a client secret.
 - **Encrypted at rest.** API keys, tokens and passwords HomePort must keep are encrypted with ASP.NET Core Data
-  Protection. The keys live in `/config/keys` (mode 700), outside the database, so a stolen database, backup or
-  export is useless on its own.
+  Protection. The keys live in `/config/keys` (mode 700), outside the database, so the stored secrets in a stolen
+  database, backup or export can't be decrypted without them. The database still holds password hashes (including
+  imported Organizr hashes that haven't been replaced yet by a sign-in), email addresses and the audit log, so treat
+  the database and every backup like a password store.
 - **Write-only.** Secret fields show `***Secure***` when a value is stored. You can replace or clear it, never read it
   back, in the UI or the API. Secrets are never logged and never in diagnostics.
 - **Bound to where they go.** A stored key only goes to the address it was saved with, as securely as when it was

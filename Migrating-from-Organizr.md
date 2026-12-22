@@ -40,12 +40,35 @@ Work from **copies**: stop Organizr for a minute, copy `organizr.db` (and `organ
 
 - **In the browser:** *Admin > System > Backup & restore > Import from Organizr*, upload both files, and *Check what
   would be imported*. Tick the confirmation and *Import* to apply it. Uploaded files are deleted afterwards.
-- **On the command line** (needed for the very first import, since a fresh HomePort has no Admin yet):
+- **On the command line** (needed for the very first import, since a fresh HomePort has no Admin yet). The container
+  needs to see the copies, so put them in a folder that keeps Organizr's layout and mount it at `/import`:
+
+  ```text
+  import/
+  ├── organizr.db              (and organizr.db-wal, if there was one)
+  ├── data/config/config.php
+  ├── data/userTabs/...                     (optional, your tab images)
+  └── plugins/images/userAvatars/...        (optional, synced avatars)
+  ```
+
+  ```bash
+  sudo chown -R 1654:1654 import
+  sudo chmod -R u+rwX,go-rwx import          # config.php holds secrets: owner-only
+  ```
+
+  Add `- ./import:/import` under `volumes:` in your `docker-compose.yml` (the repo's
+  [compose.synology.yml](https://github.com/joshlove007/HomePort/blob/main/deploy/compose.synology.yml) has it as a
+  commented line) and run `docker compose up -d`. The mount is read-write on purpose: SQLite has to create
+  `organizr.db-shm` next to a WAL-mode database even to read it. Only ever mount the copies, never Organizr's live
+  folder. Then:
 
   ```bash
   docker exec homeport dotnet HomePort.Web.dll import --db /import/organizr.db --config /import/data/config/config.php            # dry run
   docker exec homeport dotnet HomePort.Web.dll import --db /import/organizr.db --config /import/data/config/config.php --apply    # import
   ```
+
+  When the import is done, remove the `/import` line from `docker-compose.yml`, run `docker compose up -d` again and
+  delete the `import` folder.
 
 The report counts what's new, updated and skipped, warns about anything that will surprise you, and lists what maps
 where, which secrets are stored and what's kept unmapped. The import refuses to finish if it would leave no Admin who
