@@ -112,8 +112,11 @@ over a wildcard, so every rule you already have keeps its host.
 
 - **Certificate.** DSM's own Let's Encrypt only issues wildcard certificates for Synology DDNS names
   (`*.yourname.synology.me`). For your own domain, get one with a DNS challenge (for example `acme.sh` with your DNS
-  provider's API), import it on *Control Panel > Security > Certificate* and make it the default certificate, since
-  the file below uses DSM's default.
+  provider's API) and import it on *Control Panel > Security > Certificate*. The file below uses DSM's default
+  certificate, which DSM's own pages also use, so if you make this one the default it must cover those names too
+  (`example.com`, `*.example.com` and `*.homeport.example.com` in one certificate, say). Or point the file at the
+  imported certificate instead, as [docs/gate.md](https://github.com/joshlove007/HomePort/blob/main/docs/gate.md#optional-upgrade-subdomains)
+  shows.
 - **The catch-all file**, `/usr/local/etc/nginx/conf.d/http.homeport_edge.conf` (as root; `8090` is HomePort's port
   from the compose file):
 
@@ -124,11 +127,13 @@ over a wildcard, so every rule you already have keeps its host.
       server_name *.homeport.example.com;
 
       include /usr/syno/etc/www/certificate/system_default/cert.conf*;
+      include /usr/syno/etc/security-profile/tls-profile/config/dsm.conf*;
 
       location / {
           proxy_pass http://127.0.0.1:8090;
           proxy_http_version 1.1;
           proxy_set_header Host              $host;
+          proxy_set_header X-Forwarded-Host  $host;
           proxy_set_header X-Forwarded-For   $remote_addr;
           proxy_set_header X-Forwarded-Proto $scheme;
           proxy_set_header Upgrade           $http_upgrade;
@@ -143,9 +148,13 @@ over a wildcard, so every rule you already have keeps its host.
   }
   ```
 
-- **Check and load it:** `sudo nginx -t`, then `sudo synosystemctl reload nginx`. A reload doesn't restart DSM's web
-  services, and deleting the file and reloading again undoes it.
-- DSM doesn't manage this file, so keep a copy and check it's still there after a DSM update.
+- **Check and load it:**
+  `sudo nginx -t -c /etc/nginx/nginx.conf.run && sudo /usr/syno/bin/synosystemctl reload nginx`. A reload doesn't
+  restart DSM's web services. If the check fails, move the file out of `conf.d` right away: DSM reloads nginx by itself
+  when you save a rule or at the next start, and would then load the broken file. Moving the file away and reloading
+  also undoes it later.
+- DSM doesn't manage this file, and a DSM update can wipe it, so keep a copy and check it's still there after an
+  update.
 - Then **Test again** in HomePort.
 
 ### A name that already has a rule
